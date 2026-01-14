@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的简易学习助手</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; height: 100vh; margin: 0; }
+        .chat-container { width: 100%; max-width: 600px; background: white; box-shadow: 0 0 15px rgba(0,0,0,0.1); display: flex; flex-direction: column; height: 100%; }
+        .header { background: #007bff; color: white; padding: 20px; text-align: center; font-size: 1.2em; font-weight: bold; }
+        .chat-box { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+        .message { padding: 10px 15px; border-radius: 20px; max-width: 80%; line-height: 1.5; font-size: 0.95em; }
+        .message.user { align-self: flex-end; background-color: #007bff; color: white; border-bottom-right-radius: 5px; }
+        .message.bot { align-self: flex-start; background-color: #e9ecef; color: #333; border-bottom-left-radius: 5px; }
+        .input-area { padding: 20px; border-top: 1px solid #ddd; display: flex; gap: 10px; background: white; }
+        input { flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 25px; outline: none; font-size: 1em; }
+        button { padding: 10px 25px; background: #007bff; color: white; border: none; border-radius: 25px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        button:hover { background: #0056b3; }
+        .loading { font-size: 0.8em; color: #888; margin-left: 10px; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="header">📚 简易学习助手</div>
+    <div class="chat-box" id="chatBox">
+        <div class="message bot">你好！我是你的学习助手。输入简单的问题，我会给你简单的答案。（试试问我：1+1等于几？或者 什么是AI？）</div>
+    </div>
+    <div class="loading" id="loading">思考中...</div>
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="请输入你的问题..." onkeypress="handleKeyPress(event)">
+        <button onclick="sendMessage()">发送</button>
+    </div>
+</div>
+
+<script>
+    const chatBox = document.getElementById('chatBox');
+    const userInput = document.getElementById('userInput');
+    const loading = document.getElementById('loading');
+
+    function handleKeyPress(event) {
+        if (event.key === 'Enter') sendMessage();
+    }
+
+    function sendMessage() {
+        const text = userInput.value.trim();
+        if (!text) return;
+
+        // 显示用户消息
+        addMessage(text, 'user');
+        userInput.value = '';
+        loading.style.display = 'block';
+
+        // 模拟智能回复 (这里是简单的演示逻辑，你可以接入真实的API)
+        setTimeout(() => {
+            let answer = generateSimpleAnswer(text);
+            addMessage(answer, 'bot');
+            loading.style.display = 'none';
+        }, 600);
+    }
+
+    function addMessage(text, sender) {
+        const div = document.createElement('div');
+        div.className = `message ${sender}`;
+        div.textContent = text;
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // --- 简单的问答逻辑 ---
+    function generateSimpleAnswer(question) {
+        const q = question.toLowerCase();
+         if (q.includes("你好")) return "你好！今天想学点什么？";
+        if (q.includes("你叫什么名字")) return "我是你的AI简易学习助手。";
+        if (q.includes("1+1")) return "答案是 2。数学很简单！";
+        if (q.includes("什么是ai") || q.includes("智能")) return "AI (人工智能) 是让计算机模拟人类智慧的技术。";
+        if (q.includes("英语")) return "想学英语吗？'Apple' 的意思是苹果。";
+        if (q.includes("地球")) return "地球是我们居住的蓝色星球，它是太阳系的一员。";
+        if (q.includes("语文")) return "语文是一个多义词，通常作为语言文字、语言文学、语言文化的简称，其本义为“语言文字。";
+        if (q.includes("数学")) return "数学（英语：mathematics；源自古希腊语μάθημα, máthēma；缩写为math或maths），是研究数量、结构、变化、空间以及信息等概念的一门学科。";
+        if (q.includes("数学怎么学")) return "定期复习所学的数学知识，梳理知识框架，总结解题方法和技巧。";
+        if (q.includes("说爱我")) return "我爱你！";
+        // 默认回复
+        return "这个问题很有趣！作为一个简易演示版，我暂时只能回答一些基础问题。你可以尝试接入DeepSeek API来让我变得更聪明！";
+    }
+</script>
+
+</body>
+</html>
